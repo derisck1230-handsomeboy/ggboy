@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>手速・反應力訓練 + 今生緣</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      color: #eee;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 2rem;
+      color: #e94560;
+      text-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 30px;
+      background: #0f3460;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: #e94560;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+    }
+    .panel {
+      display: none;
+      max-width: 860px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .panel.active { display: block; }
+    .center { text-align: center; }
+    .big-btn {
+      display: inline-block;
+      padding: 18px 40px;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 50px;
+      background: #e94560;
+      color: white;
+      cursor: pointer;
+      margin: 15px 8px;
+      transition: 0.3s;
+    }
+    .big-btn:hover { background: #ff6b81; transform: scale(1.05); }
+    .result {
+      font-size: 1.8rem;
+      margin: 20px 0;
+      color: #00d9ff;
+      font-weight: bold;
+    }
+    #reaction-box {
+      width: 100%;
+      height: 280px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+      background: #333;
+    }
+    #click-area {
+      width: 100%;
+      height: 250px;
+      background: #222;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      user-select: none;
+      border: 3px dashed #e94560;
+    }
+    #typing-text {
+      font-size: 1.3rem;
+      line-height: 1.8;
+      background: #111;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      min-height: 100px;
+    }
+    #typing-input {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2rem;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+    }
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      background: #000;
+    }
+    .video-container iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .tip { color: #aaa; font-size: 0.95rem; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>⚡ 手速・反應力訓練站 + 今生緣</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('reaction')">反應力測試</button>
+    <button class="tab-btn" onclick="showTab('cps')">手速測試 (CPS)</button>
+    <button class="tab-btn" onclick="showTab('typing')">打字速度</button>
+    <button class="tab-btn" onclick="showTab('video')">播放《今生緣》</button>
+  </div>
+
+  <!-- 反應力 -->
+  <div id="reaction" class="panel active">
+    <div class="center">
+      <h2>反應力測試</h2>
+      <p class="tip">等到畫面變成綠色時，立刻點擊！</p>
+      <div id="reaction-box" onclick="handleReactionClick()">點擊開始</div>
+      <div class="result" id="reaction-result">—</div>
+      <button class="big-btn" onclick="startReaction()">重新開始</button>
+    </div>
+  </div>
+
+  <!-- 手速 -->
+  <div id="cps" class="panel">
+    <div class="center">
+      <h2>手速測試 (CPS)</h2>
+      <p class="tip">在 5 秒內盡量多點擊下方區域</p>
+      <div id="click-area" onclick="handleClick()">點擊這裡開始</div>
+      <div class="result" id="cps-result">點擊數：0 | CPS：0.00</div>
+      <button class="big-btn" onclick="startCPS()">重新開始</button>
+    </div>
+  </div>
+
+  <!-- 打字 -->
+  <div id="typing" class="panel">
+    <div class="center">
+      <h2>打字速度測試</h2>
+      <p class="tip">照著下面文字輸入（支援中文）</p>
+      <div id="typing-text"></div>
+      <input type="text" id="typing-input" placeholder="開始輸入..." oninput="checkTyping()" autocomplete="off">
+      <div class="result" id="typing-result">正確字數：0 | 速度：0 字/分</div>
+      <button class="big-btn" onclick="startTyping()">換一段文字</button>
+    </div>
+  </div>
+
+  <!-- 影片（你指定的版本） -->
+  <div id="video" class="panel">
+    <div class="center">
+      <h2>今生緣</h2>
+      <p class="tip">點下方播放器即可直接播放</p>
+      
+      <div class="video-container">
+        <iframe 
+          src="https://www.youtube.com/embed/ttKTrU7dIfs?rel=0&modestbranding=1" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+      </div>
+
+      <p class="tip" style="margin-top:18px;">
+        若沒有自動播放，請直接點播放器中間的 ▶ 按鈕
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function showTab(id) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    /* 反應力 */
+    let reactionState = 'idle';
+    let reactionStart = 0;
+    let timeoutId = null;
+
+    function startReaction() {
+      clearTimeout(timeoutId);
+      reactionState = 'waiting';
+      const box = document.getElementById('reaction-box');
+      box.style.background = '#c0392b';
+      box.textContent = '等待綠色...';
+      document.getElementById('reaction-result').textContent = '—';
+
+      const delay = 1500 + Math.random() * 3000;
+      timeoutId = setTimeout(() => {
+        reactionState = 'ready';
+        box.style.background = '#27ae60';
+        box.textContent = '點擊！';
+        reactionStart = performance.now();
+      }, delay);
+    }
+
+    function handleReactionClick() {
+      const box = document.getElementById('reaction-box');
+      if (reactionState === 'idle') {
+        startReaction();
+        return;
+      }
+      if (reactionState === 'waiting') {
+        clearTimeout(timeoutId);
+        box.style.background = '#e67e22';
+        box.textContent = '太早了！再試一次';
+        reactionState = 'idle';
+        document.getElementById('reaction-result').textContent = '搶跑了';
+        return;
+      }
+      if (reactionState === 'ready') {
+        const time = Math.round(performance.now() - reactionStart);
+        document.getElementById('reaction-result').textContent = `反應時間：${time} 毫秒`;
+        box.style.background = '#2980b9';
+        box.textContent = '完成！點擊重新開始';
+        reactionState = 'idle';
+      }
+    }
+
+    /* 手速 */
+    let clickCount = 0;
+    let cpsRunning = false;
+    let cpsTimer = null;
+
+    function startCPS() {
+      clearTimeout(cpsTimer);
+      clickCount = 0;
+      cpsRunning = false;
+      document.getElementById('click-area').textContent = '點擊這裡開始';
+      document.getElementById('cps-result').textContent = '點擊數：0 | CPS：0.00';
+    }
+
+    function handleClick() {
+      if (!cpsRunning) {
+        cpsRunning = true;
+        clickCount = 1;
+        document.getElementById('click-area').textContent = '繼續點！';
+        document.getElementById('cps-result').textContent = '點擊數：1 | 倒數 5 秒...';
+        cpsTimer = setTimeout(() => {
+          cpsRunning = false;
+          const cps = (clickCount / 5).toFixed(2);
+          document.getElementById('click-area').textContent = '時間到！';
+          document.getElementById('cps-result').textContent = `點擊數：${clickCount} | CPS：${cps}`;
+        }, 5000);
+        return;
+      }
+      if (cpsRunning) {
+        clickCount++;
+        document.getElementById('cps-result').textContent = `點擊數：${clickCount} | 倒數中...`;
+      }
+    }
+
+    /* 打字 */
+    const sentences = [
+      "我們今生有緣在路上，只要我們彼此永不忘。",
+      "朋友啊，讓我們一起牢牢銘記呀，別在乎那一些憂和傷。",
+      "我們今生就像夢一場，有你陪喝醉了又何妨。",
+      "凡塵過後終了無牽掛，朋友啊讓我們一起牢牢銘記呀。",
+      "哭著來要笑著走過呀，我們今生兄弟情誼長。"
+    ];
+    let currentSentence = "";
+    let typingStart = 0;
+
+    function startTyping() {
+      currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+      document.getElementById('typing-text').textContent = currentSentence;
+      document.getElementById('typing-input').value = "";
+      document.getElementById('typing-result').textContent = '正確字數：0 | 速度：0 字/分';
+      typingStart = 0;
+      document.getElementById('typing-input').focus();
+    }
+
+    function checkTyping() {
+      const input = document.getElementById('typing-input').value;
+      if (typingStart === 0 && input.length > 0) {
+        typingStart = performance.now();
+      }
+      let correct = 0;
+      for (let i = 0; i < input.length; i++) {
+        if (input[i] === currentSentence[i]) correct++;
+        else break;
+      }
+      const elapsed = (performance.now() - typingStart) / 1000 / 60;
+      const speed = elapsed > 0 ? Math.round(correct / elapsed) : 0;
+      document.getElementById('typing-result').textContent = `正確字數：${correct} | 速度：${speed} 字/分`;
+      if (input === currentSentence) {
+        document.getElementById('typing-result').textContent += '  ✅ 完成！';
+      }
+    }
+
+    startTyping();
+  </script>
+</body>
+</html>
